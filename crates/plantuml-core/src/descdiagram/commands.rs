@@ -244,11 +244,18 @@ fn execute_create_element_full(
     CommandExecutionResult::ok()
 }
 
-fn create_element_full() -> Cmd {
+pub(crate) fn create_element_full(require_allow_mixing: bool) -> Cmd {
     Box::new(
         SingleLineCommand::new(
             create_element_full_pattern(),
-            |d: &mut ClassDiagram, loc, arg, _| execute_create_element_full(d, loc, arg),
+            move |d: &mut ClassDiagram, loc, arg, _| {
+                if require_allow_mixing && !d.is_allow_mixing() {
+                    return CommandExecutionResult::error(
+                        "Use allowmixing to mix diagram elements",
+                    );
+                }
+                execute_create_element_full(d, loc, arg)
+            },
         )
         .forbid_text(forbidden_line),
     )
@@ -634,7 +641,7 @@ pub fn commands() -> Vec<Cmd> {
     cmds.extend(crate::classdiagram::commands_note::floating_commands::<
         ClassDiagram,
     >());
-    cmds.push(create_element_full());
+    cmds.push(create_element_full(false));
     cmds.push(create_element_multilines(0));
     cmds.push(create_element_multilines(1));
     cmds.extend(

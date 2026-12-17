@@ -1453,6 +1453,7 @@ pub fn commands() -> Vec<Cmd> {
     cmds.push(link_class());
     cmds.extend(super::commands_note::on_entity_single_commands());
     cmds.extend(super::commands_note::multi_commands());
+    cmds.push(crate::descdiagram::commands::create_element_full(true));
     cmds.push(crate::descdiagram::commands::create_element_multilines(0));
     cmds.push(crate::descdiagram::commands::create_element_multilines(1));
     cmds

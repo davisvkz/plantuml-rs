@@ -48,6 +48,34 @@ fn description_and_state_diagrams() {
 }
 
 #[test]
+fn allowmixing_accepts_rectangle_in_class_diagrams() {
+    for source in [
+        "@startuml\nallowmixing\nclass A\nrectangle \"oi\" as o\n@enduml\n",
+        "@startuml\nallowmixing\nrectangle \"oi\" as o\n@enduml\n",
+        "@startuml\nallowmixing\nclass A\nfile \"renderer\" {\nrectangle \"oi\" as o\n}\n@enduml\n",
+    ] {
+        let diagram = parse(source);
+        let class = diagram.as_any().downcast_ref::<ClassDiagram>().unwrap();
+        assert!(class.is_allow_mixing());
+        assert!(class.cuca.leafs().iter().any(|leaf| leaf.name() == "o"));
+        #[cfg(feature = "graphviz")]
+        {
+            let svg = plantuml_core::render(source).expect("mixed diagram renders");
+            assert!(svg.contains(">oi<"), "{svg}");
+            if source.contains("class A") {
+                assert!(svg.contains(">A<"), "{svg}");
+            }
+        }
+    }
+}
+
+#[test]
+fn class_diagram_requires_allowmixing_for_rectangle() {
+    let source = UmlSource::from_text("@startuml\nclass A\nrectangle \"oi\" as o\n@enduml\n");
+    assert!(create_psystem(&source).is_err());
+}
+
+#[test]
 fn mind_map_ideas() {
     let diagram =
         parse("@startmindmap\n* root\n** right\n*** leaf\nleft side\n** left\n@endmindmap\n");
